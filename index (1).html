@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Apna Bazaar</title>
+<meta name="claude:search" content="Apna Bazaar is a demo local market website in Hinglish. Customers pick a category and a shop, then send an order on WhatsApp. Shopkeepers can add a shop and products with photos.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f7f6;--card:#fff;--ink:#12302e;--sub:#4f6b68;--main:#0b6e69;--on:#fff;--pop:#ffc53d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1b1a;--card:#172928;--ink:#e8f3f1;--sub:#a3bdba;--main:#5cc9c0;--on:#062321;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1b1a;--card:#172928;--ink:#e8f3f1;--sub:#a3bdba;--main:#5cc9c0;--on:#062321;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 'Baloo 2',system-ui,sans-serif}
+header{background:var(--main);color:var(--on);padding:16px;border-bottom:8px dashed var(--pop)}h1{margin:0;font-size:2rem;font-weight:800}
+main{max-width:640px;margin:auto;padding:16px}h2{margin:8px 0}
+.row{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:0;border-left:6px solid var(--pop);border-radius:6px;padding:14px;margin:10px 0;font:inherit}
+button,.btn{cursor:pointer}.btn{display:inline-block;background:var(--main);color:var(--on);border:0;border-radius:8px;padding:10px 16px;font:inherit;text-decoration:none;margin:4px 0}
+input,select,textarea{width:100%;font:inherit;padding:10px;margin:5px 0;border:1px solid var(--sub);border-radius:6px;background:var(--card);color:var(--ink)}
+img{width:100%;max-height:200px;object-fit:contain}small{color:var(--sub);display:block}
+</style>
+</head>
+<body>
+<header><h1>Apna Bazaar</h1>Poora market, ek jagah</header>
+<main id="m"></main>
+<script>
+const seed=[
+{cat:'Clothing',name:'Sharma Cloth House',wa:'',items:[{n:'Cotton kurta',p:450,s:'M, L, XL'},{n:'Saree',p:900,s:'Free size'}]},
+{cat:'Kirana Store',name:'Gupta Kirana',wa:'',items:[{n:'Atta',p:220,s:'5 kg'}]},
+{cat:'Electric',name:'Raj Electricals',wa:'',items:[{n:'LED bulb',p:90,s:'9W'}]}];
+let shops=seed;try{shops=JSON.parse(localStorage.getItem('shops'))||seed}catch(e){}
+const save=()=>{try{localStorage.setItem('shops',JSON.stringify(shops));return true}catch(e){return false}};
+const m=document.getElementById('m');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pic=i=>i.img?`<img src="${i.img}" alt="${esc(i.n)}">`:'';
+function show(html){m.innerHTML=html;scrollTo(0,0)}
+function btn(label,fn,cls='row'){const b=document.createElement('button');b.className=cls;b.innerHTML=label;b.onclick=fn;m.append(b)}
+function home(){show('<h2>Kya kharidna hai?</h2>');[...new Set(shops.map(s=>s.cat))].forEach(c=>btn(esc(c),()=>list(c)));btn('Dukandar: apni dukan ya product jodein',admin,'btn')}
+function list(c){show(`<h2>${esc(c)} ki dukanein</h2>`);btn('Wapas',home,'btn');shops.filter(s=>s.cat===c).forEach(s=>btn(esc(s.name),()=>shop(s)))}
+function shop(s){show(`<h2>${esc(s.name)}</h2>`);btn('Wapas',()=>list(s.cat),'btn');if(!s.items.length)m.insertAdjacentHTML('beforeend','<p>Abhi koi product nahi hai.</p>');s.items.forEach(i=>btn(`${pic(i)}<b>${esc(i.n)}</b><small>₹${esc(i.p)}, size: ${esc(i.s)}</small>Order karein`,()=>order(s,i)))}
+function order(s,i){show(`<h2>${esc(i.n)}</h2>${pic(i)}<p>₹${esc(i.p)}</p><form id="f"><input id="nm" placeholder="Aapka naam" required><textarea id="ad" placeholder="Poora address" required></textarea><input id="mo" type="tel" pattern="[0-9]{10}" placeholder="10 ankon ka mobile number" required><input id="sz" placeholder="Size (${esc(i.s)})" required><input id="q" type="number" min="1" value="1" aria-label="Quantity"><select id="pay"><option>COD</option><option>Prepaid</option></select><button class="btn">Order taiyar karein</button></form><div id="out"></div>`);btn('Wapas',()=>shop(s),'btn');
+f.onsubmit=e=>{e.preventDefault();const t=`Naya order\nDukan: ${s.name}\nProduct: ${i.n}\nPrice: ₹${i.p}\nSize: ${sz.value}\nQuantity: ${q.value}\nPayment: ${pay.value}\nNaam: ${nm.value}\nMobile: ${mo.value}\nAddress: ${ad.value}`;
+out.innerHTML=`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${s.wa}?text=${encodeURIComponent(t)}">WhatsApp par bhejein</a>`+(s.wa?'':'<small>Ye sample dukan hai, isliye WhatsApp me number khud chunna hoga.</small>')}}
+function admin(){show(`<h2>Nayi dukan</h2><form id="a"><input id="sn" placeholder="Dukan ka naam" required><input id="sc" placeholder="Category (Clothing, Kirana Store...)" required><input id="sw" type="tel" pattern="[0-9]{10}" placeholder="WhatsApp number (10 ank)" required><button class="btn">Dukan jodein</button></form><h2>Naya product</h2><form id="b"><select id="ps">${shops.map((s,k)=>`<option value="${k}">${esc(s.name)}</option>`).join('')}</select><input id="pn" placeholder="Product ka naam" required><input id="pp" type="number" min="0" placeholder="Price ₹" required><input id="pz" placeholder="Size" required><input id="pf" type="file" accept="image/*" aria-label="Product photo"><button class="btn">Product jodein</button></form><p id="msg" role="status"></p>`);btn('Wapas',home,'btn');
+const done=()=>{const t=save()?'Jud gaya.':'Save nahi ho paya, page band karne par hat jayega.';admin();msg.textContent=t};
+a.onsubmit=e=>{e.preventDefault();const c=sc.value.trim();const old=shops.find(s=>s.cat.toLowerCase()===c.toLowerCase());shops.push({name:sn.value.trim(),cat:old?old.cat:c,wa:'91'+sw.value,items:[]});done()};
+b.onsubmit=async e=>{e.preventDefault();const s=shops[ps.value],it={n:pn.value,p:pp.value,s:pz.value},file=pf.files[0];
+if(file){try{const im=await createImageBitmap(file),r=Math.min(1,500/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=im.width*r;cv.height=im.height*r;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);it.img=cv.toDataURL('image/jpeg',.7)}catch(x){msg.textContent='Ye photo nahi khuli, doosri chunein.';return}}
+s.items.push(it);done()}}
+home();
+</script>
+</body>
+</html>
